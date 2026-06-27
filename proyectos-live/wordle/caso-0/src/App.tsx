@@ -10,8 +10,12 @@ function App() {
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
+      if (status === "finished") return;
+
       switch (event.key) {
         case "Enter": {
+          if (words[turn].includes("")) return;
+
           if (words[turn].join("") === answer) {
             setStatus("finished");
           }
@@ -48,21 +52,40 @@ function App() {
         }
       }
     },
-    [turn, words, answer],
+    [turn, words, answer, status],
   );
+
+  useEffect(() => {
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [handleKeyDown]);
 
   return (
     <main className="board">
       {words.map((word, wordIndex) => (
         <section className="word">
           {word.map((letter, letterIndex) => {
+            const isCorrect = letter && wordIndex < turn && letter === answer[letterIndex];
+
             const isPresent =
+              !isCorrect &&
               letter &&
               wordIndex < turn &&
               letter !== answer[letterIndex] &&
               answer.includes(letter);
 
-            return <article className={`letter ${isPresent && "present"}`}>{letter}</article>;
+            return (
+              <article
+                className={`letter ${isPresent && !isCorrect && "present"} ${
+                  isCorrect && "correct"
+                }`}
+              >
+                {letter}
+              </article>
+            );
           })}
         </section>
       ))}
